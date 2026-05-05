@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:15
+    container_name: wms-db
+    environment:
+      POSTGRES_DB: wms
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+  mongo:
+    image: mongo:7
+    container_name: wms-mongo
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:7-alpine
+    container_name: wms-redis
+    ports:
+      - "6379:6379"
+
+  userver:
+    build: .
+    ports:
+      - "8080:8080"
+    privileged: true
+    depends_on:
+      - db
+      - mongo
+      - redis
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: wms
+      DB_USER: user
+      DB_PASSWORD: pass
+      SECDIST_CONFIG: >
+        {
+          "redis_settings": {
+            "redis-cache": {
+              "password": "",
+              "sentinels": [
+                {"host": "redis", "port": 6379}
+              ],
+              "shards": [
+                {"name": "redis_master0"}
+              ]
+            }
+          }
+        }

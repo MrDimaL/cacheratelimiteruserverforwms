@@ -1,0 +1,112 @@
+components_manager:
+  components:
+    mongo-db:
+      dbconnection: mongodb://mongo:27017/wms
+
+    default-secdist-provider:
+      config: /etc/wms/secure_data.json
+      missing-ok: true
+      environment-secrets-key: SECDIST_CONFIG
+
+    secdist:
+      provider: default-secdist-provider
+
+    redis-cache:
+      groups:
+        - config_name: redis-cache
+          db: cache
+          sharding_strategy: RedisStandalone
+      subscribe_groups: []
+      thread_pools:
+        redis_thread_pool_size: 2
+        sentinel_thread_pool_size: 1
+
+    cache-service: {}
+
+    rate-limiter: {}
+
+    postgres-db:
+      dbconnection: postgres://user:pass@db:5432/wms
+      blocking_task_processor: fs-task-processor
+      dns_resolver: async
+      sync-start: true
+          
+    testsuite-support: {}
+
+    dns-client:
+      fs-task-processor: fs-task-processor
+
+    logging:
+      loggers:
+        default:
+          file_path: "@stdout"
+          level: info
+
+    server:
+      listener:
+        port: 8080
+        task_processor: main-task-processor
+
+    handler-auth:
+      path: /auth
+      method: POST
+      task_processor: main-task-processor
+
+    handler-products:
+      path: /products
+      method: GET
+      task_processor: main-task-processor
+
+    handler-inventory:
+      path: /inventory
+      method: GET
+      task_processor: main-task-processor
+
+    handler-products-create:
+      path: /products
+      method: POST
+      task_processor: main-task-processor
+
+    handler-products-update:
+      path: /products/{id}
+      method: PATCH
+      task_processor: main-task-processor
+
+    handler-products-delete:
+      path: /products/{id}
+      method: DELETE
+      task_processor: main-task-processor
+
+    handler-inventory-writeoff:
+      path: /inventory/writeoff
+      method: POST
+      task_processor: main-task-processor
+
+    handler-user:
+      path: /users/{username}
+      method: GET
+      task_processor: main-task-processor
+
+    handler-arrivals-get:
+      path: /arrivals
+      method: GET
+      task_processor: main-task-processor
+
+    handler-arrivals-post:
+      path: /arrivals
+      method: POST
+      task_processor: main-task-processor
+
+  task_processors:
+    main-task-processor:
+      worker_threads: 2
+
+    fs-task-processor:
+      worker_threads: 2
+
+  coro_pool:
+    initial_size: 1000
+    max_size: 1000
+
+  event_thread_pool:
+    threads: 2
